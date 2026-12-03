@@ -1,0 +1,10 @@
+Step,Cleaning step,Action / reason,Rows before,Rows after,Rows changed or removed,Validation / result
+1,Trim surrounding whitespace,Strip leading/trailing spaces from all text fields; prevents blank values from hiding as spaces.,7043,7043,11,Only whitespace-only TotalCharges cells were affected.
+2,Remove exact duplicate records,Prevent duplicate full rows from being counted twice.,7043,7043,0,No exact duplicate records found.
+3,Enforce one row per customerID,The dataset is customer-level; keep one record for each customer ID.,7043,7043,0,All customer IDs are unique.
+4,Convert numeric columns,"Convert SeniorCitizen, tenure, MonthlyCharges and TotalCharges from CSV text to numeric values for analysis and modeling.",7043,7043,7043,11 blank TotalCharges values became missing; other required numeric values parsed.
+5,Validate churn labels,Keep only the documented binary target values Yes and No.,7043,7043,0,All Churn values are Yes or No.
+6,Remove missing required numeric records,"The model and charge comparison require valid tenure, MonthlyCharges and TotalCharges.",7043,7032,11,11 rows removed; 7032 complete records remain.
+7,Validate numeric ranges,Tenure must be 0–72 months; charges must be nonnegative.,7032,7032,0,All retained numeric values are within expected ranges.
+8,Validate service and category values,Check expected categories to catch misspellings or unsupported labels before analysis.,7032,7032,0,All checked categories match expected values.
+9,Create analysis features,"Create tenure bands (0–12, 13–24, 25–48, 49+) and count six add-on services for the assigned analysis questions.",7032,7032,7032,TenureBand and AddOnCount were added; no rows removed.

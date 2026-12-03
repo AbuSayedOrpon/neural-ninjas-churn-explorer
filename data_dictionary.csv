@@ -1,0 +1,24 @@
+Field,Type,Meaning / treatment
+customerID,Identifier,Anonymized customer identifier; one record per customer.
+gender,Category / text,Customer gender category.
+SeniorCitizen,Number,"Indicator: 1 = senior citizen, 0 = not senior citizen."
+Partner,Category / text,Whether the customer has a partner.
+Dependents,Category / text,Whether the customer has dependents.
+tenure,Number,Number of months the customer has been with the company.
+PhoneService,Category / text,Whether phone service is subscribed.
+MultipleLines,Category / text,Multiple-lines subscription category.
+InternetService,Category / text,Internet service category.
+OnlineSecurity,Category / text,Online security subscription category.
+OnlineBackup,Category / text,Online backup subscription category.
+DeviceProtection,Category / text,Device protection subscription category.
+TechSupport,Category / text,Technical support subscription category.
+StreamingTV,Category / text,Streaming TV subscription category.
+StreamingMovies,Category / text,Streaming movies subscription category.
+Contract,Category / text,Contract term category.
+PaperlessBilling,Category / text,Whether paperless billing is enabled.
+PaymentMethod,Category / text,Payment method category.
+MonthlyCharges,Number,"Current monthly charges, numeric USD amount in the sample."
+TotalCharges,Number,"Total charges over the recorded customer tenure, numeric USD amount."
+Churn,Category / text,Whether the customer left: Yes or No.
+TenureBand,Category / text,"Derived tenure band: 0–12, 13–24, 25–48, or 49+ months."
+AddOnCount,Number,Derived count of six optional internet services marked Yes.
