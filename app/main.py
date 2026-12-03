@@ -160,23 +160,57 @@ elif page == "Statistical Test":
         stayed = result["retained"]
         gap = float(left.mean() - stayed.mean())
         p_value = result["p"]
-        cols = st.columns(4)
-        metrics = [("Churned group", f"{len(left):,}", f"Mean: ${left.mean():.2f}/month"),
-                   ("Retained group", f"{len(stayed):,}", f"Mean: ${stayed.mean():.2f}/month"),
-                   ("Mean difference", f"${gap:.2f}", "Churned minus retained"),
-                   ("Two-sided p-value", "< 0.001" if p_value < .001 else f"{p_value:.3g}", "Welch test")]
-        for col, (label, value, caption) in zip(cols, metrics):
-            col.metric(label, value, help=caption)
-        st.subheader("Interpretation")
-        if p_value < .05:
-            st.write(f"In this cleaned snapshot, customers marked as churned paid **${left.mean():.2f}/month on average**, compared with **${stayed.mean():.2f}** for retained customers. The estimated gap is **${gap:.2f}/month** (Welch t = {result['t']:.2f}; p = {p_value:.3g}).")
-        else:
-            st.write(f"The observed mean difference is ${gap:.2f}/month (Welch t = {result['t']:.2f}; p = {p_value:.3g}); this test does not provide clear evidence of a population mean difference at the 5% level.")
-        st.warning("This is an association in a single, undated customer snapshot. It does not show that price causes churn or establish a future churn forecast.")
-        st.caption("Test: two-sided independent-samples Welch t-test; unequal group variances are allowed.")
+        # Welch confidence interval for the difference in means (churned - retained).
+        from scipy import stats as scipy_stats
+        import numpy as np
+        se_left = left.std(ddof=1) / np.sqrt(len(left))
+        se_right = stayed.std(ddof=1) / np.sqrt(len(stayed))
+        se = float(np.sqrt(se_left**2 + se_right**2))
+        df_welch = (se_left**2 + se_right**2) ** 2 / (
+            se_left**4 / (len(left) - 1) + se_right**4 / (len(stayed) - 1))
+        margin = float(scipy_stats.t.ppf(.975, df_welch) * se)
+        ci_low, ci_high = gap - margin, gap + margin
+        with st.container(border=True):
+            st.markdown("#### Snapshot comparison")
+            cols = st.columns(4)
+            metrics = [("Churned customers", f"{len(left):,}", f"Mean ${left.mean():.2f}/month"),
+                       ("Retained customers", f"{len(stayed):,}", f"Mean ${stayed.mean():.2f}/month"),
+                       ("Mean charge gap", f"${gap:.2f}", "Churned minus retained"),
+                       ("Two-sided p-value", "< 0.001" if p_value < .001 else f"{p_value:.3g}", "Welch test")]
+            for col, (label, value, caption) in zip(cols, metrics):
+                col.metric(label, value, help=caption)
+            st.caption(f"95% Welch confidence interval for the mean difference: **${ci_low:.2f} to ${ci_high:.2f} per month**")
+
+        chart_col, result_col = st.columns([1.2, 1])
+        with chart_col, st.container(border=True):
+            st.markdown("#### Mean monthly charges")
+            import plotly.graph_objects as go
+            means = [float(left.mean()), float(stayed.mean())]
+            ses = [float(se_left), float(se_right)]
+            fig = go.Figure(go.Bar(
+                x=["Churned", "Retained"], y=means,
+                error_y={"type": "data", "array": [1.96 * value for value in ses], "visible": True},
+                marker_color=["#b9100b", "#2548e8"],
+                text=[f"${value:.2f}" for value in means], textposition="outside",
+                hovertemplate="%{x}<br>Mean: $%{y:.2f}/month<extra></extra>"))
+            fig.update_layout(height=300, margin=dict(l=10, r=10, t=15, b=10),
+                              yaxis_title="Monthly charge (USD)", showlegend=False,
+                              paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
+            plot(fig)
+            st.caption("Bars show group means; whiskers show approximate 95% confidence intervals for each mean.")
+        with result_col, st.container(border=True):
+            st.markdown("#### Interpretation")
+            if p_value < .05:
+                st.markdown(f"In this cleaned snapshot, customers marked as churned paid **${left.mean():.2f}/month on average**, versus **${stayed.mean():.2f}** for retained customers. The estimated difference is **${gap:.2f}/month** (95% CI ${ci_low:.2f}–${ci_high:.2f}; Welch t = {result['t']:.2f}; p = {p_value:.3g}).")
+                st.success("The observed group difference is statistically significant at the 5% level.")
+            else:
+                st.markdown(f"The estimated mean difference is **${gap:.2f}/month** (95% CI ${ci_low:.2f}–${ci_high:.2f}; Welch t = {result['t']:.2f}; p = {p_value:.3g}).")
+                st.info("The test does not show clear evidence of a mean difference at the 5% level.")
+            st.warning("This is an association in a single, undated customer snapshot. It does not show that price causes churn or establish a future churn forecast.")
+        st.caption("Method: two-sided independent-samples Welch t-test; unequal group variances are allowed.")
 
 elif page == "AI Analyst":
-    show(V.page_title("Aggregate-only assistant", "Ask the Churn Analyst", "OPTIONAL GROQ AI"))
+    show(V.page_title("Aggregate-only assistant", "Ask the Churn Analyst", "LOCAL · OPENAI / GROQ OPTIONAL"))
     st.write("Explore cohort-level churn patterns in plain language. The assistant receives summary counts and averages only; customer IDs and row-level records are not sent.")
     a, b, c = st.columns(3)
     contracts = a.multiselect("Contract", sorted(df.Contract.unique()), default=sorted(df.Contract.unique()), key="ai_contract")
@@ -210,7 +244,7 @@ elif page == "AI Analyst":
                 st.dataframe(top.rename(columns={"Contract":"Contract", "ChurnRate":"Churn rate (%)", "Customers":"Customers"}), hide_index=True, use_container_width=True)
                 top_row = top.iloc[0]
                 st.write(f"Within this selection, **{top_row['Contract']}** has the highest observed contract-level churn rate ({top_row['ChurnRate']:.1f}%, n = {int(top_row['Customers']):,}).")
-        st.caption("AI setup for Streamlit: add GROQ_API_KEY as a secret; optionally set GROQ_MODEL. The app sends only the question and aggregate cohort facts to the model. Review AI text before presenting.")
+        st.caption("Answers work locally without a key. Configure OPENAI_API_KEY to use OpenAI (preferred), or GROQ_API_KEY to use Groq. API requests contain the question and aggregate cohort facts only, never customer-level rows or IDs.")
         st.caption("Interpretation limit: this is an undated snapshot; patterns are associations, not causes or predictions.")
 
 elif page == "Data Quality":
@@ -236,8 +270,9 @@ elif page == "Data Quality":
 - AI Analyst transmits aggregate summaries only, never customer-level rows or IDs.""")
     st.download_button("Download cleaning log", log.to_csv(index=False), "cleaning_log.csv", "text/csv")
     if Path(dictionary_path).exists():
-        with st.expander("Data dictionary"):
-            st.dataframe(pd.read_csv(dictionary_path), hide_index=True, use_container_width=True)
+        st.markdown("#### Data dictionary")
+        st.caption("Field names, data types, and the treatment applied in this processed dataset.")
+        st.dataframe(pd.read_csv(dictionary_path), hide_index=True, use_container_width=True)
 
 elif page == "Score a Customer":
     DEF = {"s_gender": "Female", "s_senior": "No", "s_partner": "No", "s_dep": "No",

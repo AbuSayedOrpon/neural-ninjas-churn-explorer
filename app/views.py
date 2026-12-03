@@ -30,7 +30,7 @@ def risk_badge(group):
 CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
-html, body, .stApp, [class*="st-"] {font-family:'Geist',system-ui,sans-serif;}
+html, body, .stApp {font-family:'Geist',system-ui,sans-serif;}
 .stApp {background:#faf9ff;}
 header[data-testid="stHeader"] {background:transparent;}
 #MainMenu, footer {visibility:hidden;}
@@ -85,6 +85,10 @@ table.mx td.hot {background:#fef3f2;}
 .cbar .half i {position:absolute; top:0; bottom:0; display:block;}
 .side {font-size:13px;}
 .side .card {padding:10px 12px; margin-bottom:10px; background:#e9edff; border-color:#dbe2fa;}
+@media (max-width: 900px) {
+  .block-container {padding-left:1rem; padding-right:1rem;}
+  .dgrid, .rxgrid {grid-template-columns:1fr;}
+}
 </style>
 """
 
