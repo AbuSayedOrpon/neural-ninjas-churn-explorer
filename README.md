@@ -9,7 +9,7 @@ Professional interactive dashboard and reproducible analysis using the supplied 
 ## Features
 - Interactive customer explorer with five filters, cohort charts, KPIs, and CSV export.
 - Welch statistical comparison with a clear association caveat.
-- Optional aggregate-only AI Analyst; local fallback needs no API key.
+- Aggregate-only Analyst with useful local answers and optional Groq model enhancement.
 - Customer profile scoring, baseline model evaluation, ROC-AUC, and model card.
 - Data-quality page with cleaning log and data dictionary.
 
@@ -35,8 +35,17 @@ The photographed `No module named 'plotly'` error means Plotly was missing from 
 - Churned vs retained monthly-charge means: $74.44 vs $61.31; gap $13.13 (95% Welch CI $11.73–$14.54).
 - Month-to-month + fiber: 54.6% (1,162 / 2,128).
 
-## Optional AI
-No key is bundled. Set `GROQ_API_KEY` only in local ignored Streamlit secrets or Streamlit Cloud Secrets. The AI page sends aggregate summaries and the question, not customer-level rows or IDs.
+## Analyst answers
+The Analyst works without an API key using a local aggregate-only answer engine for cohort, segment, and charge questions. To enable model-generated text, add `OPENAI_API_KEY` to local ignored Streamlit secrets or Streamlit Cloud Secrets; OpenAI is preferred if both providers are set. You may optionally set `OPENAI_MODEL` (default: `gpt-6-luna`). Groq is also supported through `GROQ_API_KEY` and optional `GROQ_MODEL`. No key is bundled. API requests include the question and aggregate cohort facts only, never customer-level rows or IDs. API usage may incur charges.
+
+For local Windows use, create `.streamlit/secrets.toml` with:
+```toml
+OPENAI_API_KEY = "your-new-secret-key"
+```
+Keep this file private and out of GitHub. On Streamlit Community Cloud, add the same key under the app's **Settings → Secrets**.
+
+## Troubleshooting the Chrome display
+The dashboard CSS sets the text font only on the page and app containers, so Streamlit's own icon font remains intact. If an older cached build still shows icon names as text, restart the app and hard-refresh Chrome with **Ctrl+Shift+R**. If Chrome shows a missing-package error, launch with `run_windows.bat`; it installs dependencies into the app's `.venv` before starting Streamlit.
 
 ## Academic deliverables
 See `notebook/` and `docs/` for the Jupyter notebook, 4–6-page report PDF, editable 12-minute PPTX and matching PDF, AI-use log, and contribution sheet. The fourth team member is not identified in supplied files; complete that name and obtain actual contribution/signature details before submission.
