@@ -1,0 +1,1 @@
+AI assisted with troubleshooting, project documentation, and presentation wording. All numeric findings were recalculated directly from the processed CSV. The project team remains responsible for the submitted analysis. Optional AI sends aggregate cohort facts only; no API key is bundled. See docs/ai_use_log.pdf.

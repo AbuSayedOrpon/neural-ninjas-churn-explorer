@@ -1,0 +1,1 @@
+Complete and sign `docs/contribution_sheet.pdf` with actual responsibilities and shares. The prior deck contains three names plus an unresolved fourth-member placeholder; no fourth name, allocation, or signature has been invented.
