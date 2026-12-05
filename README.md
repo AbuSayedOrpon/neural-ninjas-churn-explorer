@@ -48,4 +48,4 @@ Keep this file private and out of GitHub. On Streamlit Community Cloud, add the 
 The dashboard CSS sets the text font only on the page and app containers, so Streamlit's own icon font remains intact. If an older cached build still shows icon names as text, restart the app and hard-refresh Chrome with **Ctrl+Shift+R**. If Chrome shows a missing-package error, launch with `run_windows.bat`; it installs dependencies into the app's `.venv` before starting Streamlit.
 
 ## Academic deliverables
-See `notebook/` and `docs/` for the Jupyter notebook, 4–6-page report PDF, editable 12-minute PPTX and matching PDF, AI-use log, and contribution sheet. The fourth team member is not identified in supplied files; complete that name and obtain actual contribution/signature details before submission.
+See `notebook/` and `docs/` for the Jupyter notebook, 4–6-page report PDF, editable 12-minute PPTX and matching PDF, AI-use log, and contribution sheet.
